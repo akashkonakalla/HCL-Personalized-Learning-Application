@@ -36,10 +36,12 @@ const API = (() => {
       const response = await fetch(url, config);
 
       // Handle 401 Unauthorized — redirect to login
-      if (response.status === 401) {
-        Auth?.logout?.();
-        window.location.href = 'login.html';
-        return;
+       if (response.status === 401) {
+        if (endpoint !== '/auth/login') {
+          Auth?.logout?.();
+          window.location.href = 'login.html';
+          return;
+        }
       }
 
       const data = await response.json();
