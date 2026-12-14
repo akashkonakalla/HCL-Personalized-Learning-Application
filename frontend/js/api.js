@@ -5,7 +5,11 @@
 
 const API = (() => {
 
-  const BASE_URL = window.API_BASE_URL || 'http://localhost:8000';
+  const productionOrigin = 'https://personalized-learning-application.vercel.app';
+  const defaultBaseUrl = window.location.origin === productionOrigin
+    ? 'https://deployment-personalized-learning.onrender.com'
+    : 'http://localhost:8000';
+  const BASE_URL = (window.API_BASE_URL || defaultBaseUrl).replace(//+$/, '');
 
   /**
    * Core fetch wrapper with auth header injection and error handling
