@@ -48,10 +48,28 @@ const API = (() => {
         }
       }
 
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        const message = response.ok
+          ? 'The server returned an unexpected response. Please try again.'
+          : response.status >= 500
+            ? 'The server is temporarily unavailable. Please try again shortly.'
+            : `The request failed (HTTP ${response.status}).`;
+        throw new APIError(message, response.status);
+      }
 
       if (!response.ok) {
-        throw new APIError(data.detail || data.message || 'Something went wrong', response.status);
+        const detail = data?.detail;
+        const validationMessage = Array.isArray(detail)
+          ? detail.map(issue => issue?.msg).filter(Boolean).join(' ')
+          : '';
+        const message = (typeof detail === 'string' && detail)
+          || validationMessage
+          || (typeof data?.message === 'string' && data.message)
+          || `The request failed (HTTP ${response.status}).`;
+        throw new APIError(message, response.status);
       }
 
       return data;
