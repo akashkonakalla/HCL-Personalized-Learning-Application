@@ -231,6 +231,61 @@
         align-items: flex-start;
       }
     }
+    .nav-toggle { display: none; }
+
+    @media (max-width: 768px) {
+      .navbar { gap: 12px; padding-inline: 16px; }
+      .navbar .nav-logo { min-width: 0; }
+      .navbar .logo-text { font-size: 1.1rem; }
+
+      .nav-toggle:not([hidden]) {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 44px;
+        min-height: 44px;
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--color-text);
+        cursor: pointer;
+      }
+
+      .nav-toggle:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+
+      .nav-toggle[aria-expanded="false"] .nav-close-icon,
+      .nav-toggle[aria-expanded="true"] .nav-open-icon {
+        display: none;
+      }
+
+      .navbar .nav-links { gap: 8px; }
+      .navbar[data-mobile-menu] .nav-links {
+        position: absolute;
+        inset: calc(100% + 8px) 12px auto;
+        display: grid;
+        gap: 6px;
+        padding: 10px;
+        max-height: calc(100dvh - 96px);
+        overflow-y: auto;
+        border: 1px solid var(--color-border);
+        border-radius: 14px;
+        background: #101827;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      }
+
+      .navbar[data-mobile-menu] .nav-toggle[aria-expanded="false"] + .nav-links {
+        display: none;
+      }
+
+      .navbar[data-mobile-menu] .nav-links a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 12px;
+      }
+    }
   </style>
 </head>
 
@@ -247,7 +302,15 @@
       <img src="assets/logo-p.svg" class="p-logo-mark" alt="P logo" aria-hidden="true" />
       <span class="logo-text">Personalized Learning <span class="logo-text-accent"> AI</span></span>
     </a>
-    <div class="nav-links">
+    <button type="button" class="nav-toggle" aria-label="Open navigation menu"
+      aria-controls="primary-nav-links" aria-expanded="false" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path class="nav-open-icon" d="M4 6h16M4 12h16M4 18h16" />
+        <path class="nav-close-icon" d="m6 6 12 12M18 6 6 18" />
+      </svg>
+    </button>
+    <div class="nav-links" id="primary-nav-links">
       <a href="#features">Features</a>
       <a href="#how-it-works">Process</a>
       <a href="login.html" class="btn-ghost" id="nav-signin">Sign In</a>
@@ -532,6 +595,35 @@
       history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
+
+    const navToggle = document.querySelector('.nav-toggle');
+    const navbar = navToggle.closest('.navbar');
+    const navLinks = document.getElementById('primary-nav-links');
+    const mobileViewport = window.matchMedia('(max-width: 768px)');
+
+    function setNavOpen(isOpen) {
+      navToggle.setAttribute('aria-expanded', String(isOpen));
+      navToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    }
+
+    navToggle.addEventListener('click', () => {
+      setNavOpen(navToggle.getAttribute('aria-expanded') === 'false');
+    });
+    navLinks.addEventListener('click', event => {
+      if (event.target.closest('a')) setNavOpen(false);
+    });
+    document.addEventListener('click', event => {
+      if (!navbar.contains(event.target)) setNavOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+        setNavOpen(false);
+        navToggle.focus();
+      }
+    });
+    mobileViewport.addEventListener('change', () => setNavOpen(false));
+    navbar.setAttribute('data-mobile-menu', '');
+    navToggle.hidden = false;
   </script>
 </body>
 
