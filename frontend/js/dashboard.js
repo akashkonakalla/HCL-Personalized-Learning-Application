@@ -623,6 +623,39 @@ const Dashboard = (() => {
 
   // ─── Global Events ───
 
+  function bindMobileSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.getElementById('sidebar-toggle');
+    if (!sidebar || !toggle) return;
+
+    const mobileViewport = window.matchMedia('(max-width: 768px)');
+
+    function setOpen(isOpen) {
+      sidebar.classList.toggle('open', isOpen);
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.setAttribute('aria-label', isOpen ? 'Close dashboard menu' : 'Open dashboard menu');
+    }
+
+    function close() {
+      if (!sidebar.classList.contains('open')) return;
+      if (mobileViewport.matches && sidebar.contains(document.activeElement)) toggle.focus();
+      setOpen(false);
+    }
+
+    setOpen(false);
+    toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
+    sidebar.addEventListener('click', event => {
+      if (event.target.closest('.sidebar-link[data-section]')) close();
+    });
+    document.addEventListener('click', event => {
+      if (!sidebar.contains(event.target) && !toggle.contains(event.target)) close();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') close();
+    });
+    mobileViewport.addEventListener('change', close);
+  }
+
   function bindGlobalEvents() {
     // Logout
     document.getElementById('logout-btn')?.addEventListener('click', Auth.logout);
@@ -640,13 +673,7 @@ const Dashboard = (() => {
       });
     });
 
-    // Mobile sidebar toggle — also updates aria-expanded
-    document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
-      const sidebar = document.getElementById('sidebar');
-      const toggle = document.getElementById('sidebar-toggle');
-      const isOpen = sidebar?.classList.toggle('open');
-      toggle?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
+    bindMobileSidebar();
 
     // Step Navigation Handler
     const handleStepNavigation = (targetStep) => {
