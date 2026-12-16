@@ -373,9 +373,30 @@ body {
 
 /* ── Responsive ── */
 @media (max-width: 768px) {
-  .sidebar { transform: translateX(-100%); }
-  .sidebar.open { transform: translateX(0); }
-  .sidebar-toggle { display: flex; }
+  .sidebar {
+    top: var(--topbar-h);
+    max-width: 100%;
+    overflow-y: auto;
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+  .sidebar-toggle {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    min-height: 44px;
+    padding: 0;
+    line-height: 1;
+  }
+  .sidebar-toggle[aria-expanded="true"] { font-size: 0; }
+  .sidebar-toggle[aria-expanded="true"]::before {
+    content: "×";
+    font-size: 1.65rem;
+  }
   .topbar { left: 0; padding: 0 20px; }
   .journey-strip { left: 0; }
   .main-content { margin-left: 0; }
